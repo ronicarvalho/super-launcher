@@ -1,5 +1,6 @@
 UUID = super-launcher@ronicarvalho
-SRC  = extension.js metadata.json stylesheet.css LICENSE
+SRC  = extension.js metadata.json stylesheet.css LICENSE \
+       schemas/org.gnome.shell.extensions.super-launcher.gschema.xml
 
 .PHONY: all clean install uninstall zip-file
 

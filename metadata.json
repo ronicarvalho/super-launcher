@@ -6,6 +6,7 @@
     "51"
   ],
   "version": 1,
-  "version-name": "1.0.0",
+  "version-name": "1.1.0",
+  "settings-schema": "org.gnome.shell.extensions.super-launcher",
   "url": "https://github.com/ronicarvalho/super-launcher"
 }

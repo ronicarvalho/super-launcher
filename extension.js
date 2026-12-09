@@ -15,9 +15,9 @@ const STICKY_KEYS_ENABLE = 'stickykeys-enable';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
 const COLOR_SCHEME_KEY = 'color-scheme';
+const MAX_RESULTS_KEY = 'max-results';
 const LIGHT_STYLE_CLASS = 'super-launcher-light';
 
-const MAX_RESULTS = 9;
 const RESULT_ICON_SIZE = 32;
 const RESULT_ROW_HEIGHT = 56;
 const MAX_LIST_HEIGHT = 360;
@@ -32,7 +32,8 @@ function normalize(text) {
 }
 
 class AppLauncher {
-    constructor() {
+    constructor(settings) {
+        this._settings = settings;
         this._appSystem = Shell.AppSystem.get_default();
         this._appUsage = Shell.AppUsage.get_default();
 
@@ -58,6 +59,13 @@ class AppLauncher {
         this._interfaceSettings = new Gio.Settings({schema_id: INTERFACE_SCHEMA});
         this._interfaceSettings.connectObject(`changed::${COLOR_SCHEME_KEY}`,
             () => this._syncColorScheme(), this);
+        this._settings.connectObject(
+            `changed::${COLOR_SCHEME_KEY}`, () => this._syncColorScheme(),
+            `changed::${MAX_RESULTS_KEY}`, () => {
+                if (this.visible)
+                    this._refreshResults();
+            },
+            this);
         this._syncColorScheme();
 
         this._entry = new St.Entry({
@@ -144,6 +152,8 @@ class AppLauncher {
         Main.sessionMode.disconnectObject(this);
         this._interfaceSettings.disconnectObject(this);
         this._interfaceSettings = null;
+        this._settings.disconnectObject(this);
+        this._settings = null;
 
         this._entry.clutter_text.disconnectObject(this);
         this._dialog.disconnectObject(this);
@@ -165,9 +175,13 @@ class AppLauncher {
     }
 
     _syncColorScheme() {
-        // 'default' and 'prefer-light' are light; only 'prefer-dark' is dark.
-        const dark =
-            this._interfaceSettings.get_string(COLOR_SCHEME_KEY) === 'prefer-dark';
+        // The extension's own setting can force a style; 'system' follows
+        // GNOME, where 'default' and 'prefer-light' are light and only
+        // 'prefer-dark' is dark.
+        const scheme = this._settings.get_string(COLOR_SCHEME_KEY);
+        const dark = scheme === 'system'
+            ? this._interfaceSettings.get_string(COLOR_SCHEME_KEY) === 'prefer-dark'
+            : scheme === 'dark';
         const layout = this._dialog.dialogLayout;
         if (dark)
             layout.remove_style_class_name(LIGHT_STYLE_CLASS);
@@ -253,7 +267,7 @@ class AppLauncher {
         const query = normalize(text);
 
         if (query.length === 0)
-            return this._apps.slice(0, MAX_RESULTS);
+            return this._apps.slice(0, this._maxResults());
 
         const results = [];
         const seen = new Set();
@@ -280,7 +294,7 @@ class AppLauncher {
 
         // Fall back to a simple substring matcher to fill remaining slots.
         for (const app of this._apps) {
-            if (results.length >= MAX_RESULTS)
+            if (results.length >= this._maxResults())
                 break;
 
             const id = app.get_id();
@@ -291,7 +305,11 @@ class AppLauncher {
             results.push(app);
         }
 
-        return results.slice(0, MAX_RESULTS);
+        return results.slice(0, this._maxResults());
+    }
+
+    _maxResults() {
+        return this._settings.get_int(MAX_RESULTS_KEY);
     }
 
     _appMatches(app, query) {
@@ -556,7 +574,8 @@ class AppLauncher {
 export default class SuperLauncherExtension extends Extension {
     enable() {
         this._a11ySettings = new Gio.Settings({schema_id: A11Y_SCHEMA});
-        this._launcher = new AppLauncher();
+        this._settings = this.getSettings();
+        this._launcher = new AppLauncher(this._settings);
 
         // GNOME's overview connects its own overlay-key handler at startup
         // (overviewControls.js). Block it while enabled so the overview does
@@ -590,5 +609,6 @@ export default class SuperLauncherExtension extends Extension {
         this._launcher?.destroy();
         this._launcher = null;
         this._a11ySettings = null;
+        this._settings = null;
     }
 }

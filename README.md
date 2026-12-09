@@ -69,6 +69,26 @@ gnome-extensions install --force super-launcher@ronicarvalho.shell-extension.zip
 gnome-extensions uninstall super-launcher@ronicarvalho
 ```
 
+## Settings
+
+Two settings can be changed from the terminal. Changes apply immediately,
+even while the launcher is open.
+
+| Key | Default | Values |
+| --- | --- | --- |
+| `color-scheme` | `system` | `system` follows Settings → Appearance; `light` or `dark` force that style |
+| `max-results` | `9` | Number of apps listed, from `1` to `30` |
+
+```bash
+SCHEMAS=~/.local/share/gnome-shell/extensions/super-launcher@ronicarvalho/schemas
+
+gsettings --schemadir "$SCHEMAS" set org.gnome.shell.extensions.super-launcher color-scheme dark
+gsettings --schemadir "$SCHEMAS" set org.gnome.shell.extensions.super-launcher max-results 12
+
+# Back to the defaults
+gsettings --schemadir "$SCHEMAS" reset-recursively org.gnome.shell.extensions.super-launcher
+```
+
 ## Theming
 
 Every color is defined in [`stylesheet.css`](./stylesheet.css):
@@ -76,8 +96,8 @@ Every color is defined in [`stylesheet.css`](./stylesheet.css):
 - the base rules are the **dark** theme;
 - rules prefixed with `.super-launcher-light` are the **light** theme.
 
-The extension adds the light class whenever
-`org.gnome.desktop.interface color-scheme` is anything other than
+With `color-scheme` set to `system`, the extension adds the light class
+whenever `org.gnome.desktop.interface color-scheme` is anything other than
 `prefer-dark`, and updates it live when the setting changes. Edit the
 colors, run `make install` and log in again to see the result.
 
