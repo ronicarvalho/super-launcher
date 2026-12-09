@@ -1,0 +1,9 @@
+{
+  "uuid": "super-launcher@ronicarvalho",
+  "name": "Super Launcher",
+  "description": "Super Launcher for GNOME Shell 51, bound to the Super key",
+  "shell-version": [
+    "51"
+  ],
+  "url": "https://github.com/ronicarvalho/super-launcher"
+}

@@ -1,0 +1,118 @@
+.super-launcher-dialog {
+  background-color: rgba(32, 32, 32, 0.97);
+  border: none;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: none;
+}
+
+.super-launcher-entry {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 17px;
+  caret-color: #ffffff;
+  selected-color: #ffffff;
+}
+
+.super-launcher-entry:focus {
+  border-color: #5294e2;
+}
+
+.super-launcher-scroll {
+  max-height: 360px;
+}
+
+.super-launcher-list {
+  spacing: 4px;
+}
+
+.super-launcher-result {
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.super-launcher-result:hover,
+.super-launcher-result.selected {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.super-launcher-result-content {
+  spacing: 12px;
+}
+
+.super-launcher-result-name {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.super-launcher-result-description {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+}
+
+.super-launcher-empty {
+  padding: 18px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.super-launcher-entry .hint-text {
+  color: rgba(255, 255, 255, 0.50);
+}
+
+/* Light variant: applied when org.gnome.desktop.interface color-scheme
+   is not 'prefer-dark'. */
+.super-launcher-light .super-launcher-dialog {
+  background-color: rgba(234, 241, 249, 0.97);
+}
+
+.super-launcher-light .super-launcher-entry {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background-color: rgba(255, 255, 255, 0.85);
+  color: #1e1e1e;
+  caret-color: #1e1e1e;
+  selected-color: #ffffff;
+  selection-background-color: #3584e4;
+}
+
+.super-launcher-light .super-launcher-entry:focus {
+  border-color: #3584e4;
+}
+
+.super-launcher-light .super-launcher-entry .hint-text {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.super-launcher-light .super-launcher-result {
+  color: #1e1e1e;
+}
+
+.super-launcher-light .super-launcher-result:hover,
+.super-launcher-light .super-launcher-result.selected {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.super-launcher-light .super-launcher-result-name {
+  color: #1e1e1e;
+}
+
+.super-launcher-light .super-launcher-result-description,
+.super-launcher-light .super-launcher-empty {
+  color: rgba(0, 0, 0, 0.60);
+}
+
+/* Keyboard focus on a result (Tab navigation). */
+.super-launcher-result:focus {
+  border-color: #5294e2;
+}
+
+.super-launcher-light .super-launcher-result:focus {
+  border-color: #3584e4;
+}
