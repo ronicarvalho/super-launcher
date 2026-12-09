@@ -51,13 +51,14 @@ class AppLauncher {
         });
 
         this._dialog.contentLayout.width = 680;
+        this._dialog.contentLayout.spacing = 12;
 
-        // Follow the system light/dark preference, live.
+        // Follow the system light/dark preference, live. This is GNOME's
+        // own interface schema, not one shipped by this extension.
         this._interfaceSettings = new Gio.Settings({schema_id: INTERFACE_SCHEMA});
         this._interfaceSettings.connectObject(`changed::${COLOR_SCHEME_KEY}`,
             () => this._syncColorScheme(), this);
         this._syncColorScheme();
-        this._dialog.contentLayout.spacing = 12;
 
         this._entry = new St.Entry({
             style_class: 'super-launcher-entry',
@@ -81,19 +82,16 @@ class AppLauncher {
         this._scroll.set_child(this._list);
         this._dialog.contentLayout.add_child(this._scroll);
 
-        // Signals on actors owned by this object die with them in destroy(),
-        // so connectObject() is only needed for the long-lived singletons.
-        this._entry.clutter_text.connect('text-changed',
-            () => this._refreshResults());
-        this._entry.clutter_text.connect('activate',
-            () => this._activateAtIndex(this._selectedIndex));
-        this._entry.clutter_text.connect('key-press-event',
-            (_actor, event) => this._onKeyPress(event));
-        this._dialog.connect('key-press-event',
-            (_actor, event) => this._onKeyPress(event));
-        this._dialog.connect('button-press-event',
-            (_actor, event) => this._onButtonPress(event));
-        this._dialog.connect('closed', () => this._onClosed());
+        this._entry.clutter_text.connectObject(
+            'text-changed', () => this._refreshResults(),
+            'activate', () => this._activateAtIndex(this._selectedIndex),
+            'key-press-event', (_actor, event) => this._onKeyPress(event),
+            this);
+        this._dialog.connectObject(
+            'key-press-event', (_actor, event) => this._onKeyPress(event),
+            'button-press-event', (_actor, event) => this._onButtonPress(event),
+            'closed', () => this._onClosed(),
+            this);
 
         this._appSystem.connectObject('installed-changed',
             () => this._reloadApps(), this);
@@ -147,12 +145,17 @@ class AppLauncher {
         this._interfaceSettings.disconnectObject(this);
         this._interfaceSettings = null;
 
-        // Destroying the dialog destroys the entry, scroll view and list.
+        this._entry.clutter_text.disconnectObject(this);
+        this._dialog.disconnectObject(this);
+
+        // The scroll view owns the list and its result rows.
+        this._scroll.destroy();
+        this._scroll = null;
+        this._list = null;
+        this._entry.destroy();
+        this._entry = null;
         this._dialog.destroy();
         this._dialog = null;
-        this._entry = null;
-        this._list = null;
-        this._scroll = null;
         this._appSystem = null;
         this._appUsage = null;
         this._apps = [];
